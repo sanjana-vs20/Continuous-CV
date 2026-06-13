@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detection Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/dashboard" class="brand">VisionLoopAI</a>
+        <div>
+            <a href="/upload">Upload</a>
+            <a href="/dataset_upload">Dataset Upload</a>
+            <a href="/train_model">Train Model</a>
+            <a href="/incremental_retrain">Retrain</a>
+            <a href="/history">History</a>
+            <a href="/retrain">Workflow</a>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width:960px;">
+
+        <h1 class="page-title">Detection Result</h1>
+
+        <!-- ANNOTATION SUMMARY -->
+        <div class="summary-bar">
+            <span>Active Model: <strong>{{ active_model_label }}</strong></span>
+            <span>Total Detections: <strong>{{ raw_total }}</strong></span>
+            <span>Low Confidence: <strong>{{ low_conf_count }}</strong></span>
+            <span>Avg Confidence: <strong>{{ avg_confidence }}</strong></span>
+        </div>
+
+        {% if model_warning %}
+        <div class="alert-box alert-info" style="margin-bottom:16px;">
+            ⚠️ {{ model_warning }}
+        </div>
+        {% endif %}
+
+        <!-- ═══════════════════════════════════════════════════════
+             YOLO DETECTION RESULT — Annotated image with bounding boxes
+             ═══════════════════════════════════════════════════════ -->
+        <div class="card">
+            <h2 style="margin-bottom:12px;">YOLO Detection Result</h2>
+            <p style="font-size:0.85rem; color:#7f8c8d; margin-bottom:12px;">
+                Image with automatically detected bounding boxes
+            </p>
+            <div style="text-align:center;">
+                <img
+                    src="{{ url_for('static', filename='results/' + image_file) }}?t={{ ts }}"
+                    style="max-width:100%; border-radius:6px; border:1px solid #e0e0e0;"
+                    alt="Detected objects"
+                >
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════
+             CANVAS SECTION — draw bounding boxes on original image
+             ═══════════════════════════════════════════════════════ -->
+        <div class="card">
+            <div class="canvas-toolbar">
+                <h2>Manual Bounding Box Annotation</h2>
+                <p class="canvas-hint">
+                    Draw on the image below to add a missing object.
+                    Click and drag to draw, then enter a label.
+                </p>
+                <button type="button" id="bbox-clear" class="btn btn-outline btn-sm">
+                    Clear All Boxes
+                </button>
+            </div>
+
+            <div class="canvas-wrapper">
+                <img
+                    id="result-image"
+                    src="{{ url_for('static', filename='results/orig_' + image_file) }}?t={{ ts }}"
+                    draggable="false"
+                >
+                <canvas id="bbox-canvas"></canvas>
+            </div>
+
+            <!-- Drawn boxes list -->
+            <ul id="bbox-list" class="bbox-list"></ul>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════
+             MAIN CORRECTION FORM
+             ═══════════════════════════════════════════════════════ -->
+        <div class="card">
+            <h2 style="margin-bottom:18px;">Review &amp; Correct Detections</h2>
+
+            <form action="/save_correction" method="POST" id="main-form">
+
+                <input type="hidden" name="image_file"    value="{{ image_file }}">
+                <input type="hidden" name="manual_boxes"  id="manual_boxes" value="[]">
+
+                {% if detections %}
+                    {% for detection in detections %}
+                    <div class="detection-item">
+
+                        <input type="hidden" name="original_labels" value="{{ detection.label }}">
+
+                        <div class="detection-header">
+                            <h3>{{ loop.index }}. Detected: <strong>{{ detection.label }}</strong></h3>
+                            <span class="conf-score">conf: {{ detection.confidence }}</span>
+                        </div>
+
+                        <!-- STATUS BADGE -->
+                        {% if detection.quality == 'high' %}
+                            <span class="badge badge-high">✓ {{ detection.status }}</span>
+                        {% elif detection.quality == 'medium' %}
+                            <span class="badge badge-medium">~ {{ detection.status }}</span>
+                        {% else %}
+                            <span class="badge badge-review">⚠ {{ detection.status }}</span>
+                        {% endif %}
+
+                        <!-- APPROVE -->
+                        <div style="margin-top:12px;">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="approved_labels" value="{{ detection.label }}">
+                                Approve — detection is correct
+                            </label>
+                        </div>
+
+                        <!-- REJECT (false detection) -->
+                        <div style="margin-top:8px;">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="rejected_labels" value="{{ detection.label }}">
+                                <span style="color:#e74c3c;">Reject — false detection</span>
+                            </label>
+                        </div>
+
+                        <!-- CORRECT LABEL -->
+                        <div style="margin-top:10px;">
+                            <label style="font-size:0.85rem; color:#7f8c8d; display:block; margin-bottom:4px;">
+                                Correct Label: (leave blank if approved)
+                            </label>
+                            <input type="text" name="corrected_labels" placeholder="e.g. car, person, dog …">
+                        </div>
+
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert-box alert-info" style="text-align:center;">
+                        No objects detected. Try another image or lower the confidence threshold.
+                    </div>
+                {% endif %}
+
+                <hr>
+
+                <button type="submit" class="btn btn-success">Save All Annotations</button>
+                &nbsp;
+                <a href="/dashboard" class="btn btn-outline">Cancel</a>
+
+            </form>
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/bbox.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Annotation History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/dashboard" class="brand">VisionLoopAI</a>
+        <div>
+            <a href="/upload">Upload</a>
+            <a href="/dataset_upload">Dataset Upload</a>
+            <a href="/train_model">Train Model</a>
+            <a href="/incremental_retrain">Retrain</a>
+            <a href="/history">History</a>
+            <a href="/retrain">Workflow</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1 class="page-title">Annotation History</h1>
+        <p class="page-subtitle">
+            Every image annotated through the platform is logged here with its timestamp and correction count.
+        </p>
+
+        <div class="card">
+            {% if entries %}
+                <table class="version-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Image</th>
+                            <th>Saved At</th>
+                            <th>Corrections</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in entries %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <strong>{{ e.image }}</strong>
+                            </td>
+                            <td>{{ e.timestamp }}</td>
+                            <td>
+                                {% if e.corrections %}
+                                    <span style="
+                                        background: {% if 'corrections=0' in e.corrections %}#eafaf1{% else %}#fdecea{% endif %};
+                                        color: {% if 'corrections=0' in e.corrections %}#1e8449{% else %}#c0392b{% endif %};
+                                        padding: 2px 8px;
+                                        border-radius: 12px;
+                                        font-size: 0.8rem;
+                                        font-weight: bold;
+                                    ">{{ e.corrections }}</span>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <p style="margin-top:14px; font-size:0.82rem; color:#95a5a6;">
+                    Showing {{ entries|length }} annotation record(s). Newest first.
+                </p>
+
+            {% else %}
+                <div style="text-align:center; padding:40px 0; color:#95a5a6;">
+                    <p style="font-size:1.1rem; margin-bottom:12px;">No annotation history yet.</p>
+                    <a href="/upload" class="btn btn-primary">Upload an Image to Start</a>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>

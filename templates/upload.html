@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Image</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/dashboard" class="brand">VisionLoopAI</a>
+        <div>
+            <a href="/upload">Upload</a>
+            <a href="/dataset_upload">Dataset Upload</a>
+            <a href="/train_model">Train Model</a>
+            <a href="/incremental_retrain">Retrain</a>
+            <a href="/history">History</a>
+            <a href="/retrain">Workflow</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1 class="page-title">Upload Image</h1>
+        <p class="page-subtitle">Upload an image to run automatic object detection.</p>
+
+        <div class="card">
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+
+                <label style="font-weight:bold; display:block; margin-bottom:6px;">
+                    Select Image
+                </label>
+                <input type="file" name="file" accept="image/*" required>
+
+                <br><br>
+
+                <label style="font-weight:bold; display:block; margin-bottom:6px;">
+                    Select Detection Model
+                </label>
+                <select name="model_type" class="form-select">
+                    <option value="base" selected>Base YOLOv8 (yolov8n.pt)</option>
+                    <option value="custom" {% if not custom_model_available %}disabled{% endif %}>
+                        Custom Trained Model (models/latest.pt)
+                        {% if not custom_model_available %} — Not Available{% endif %}
+                    </option>
+                </select>
+
+                {% if not custom_model_available %}
+                <div class="alert-box alert-info" style="margin-top:10px; font-size:0.85rem;">
+                    ℹ️ No custom model found. Train a model first to enable this option.
+                </div>
+                {% endif %}
+
+                <br>
+                <button type="submit" class="btn btn-primary">Upload &amp; Detect</button>
+                &nbsp;
+                <a href="/" class="btn btn-outline">Cancel</a>
+
+            </form>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Incremental Retrain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/dashboard" class="brand">VisionLoopAI</a>
+        <div>
+            <a href="/upload">Upload</a>
+            <a href="/dataset_upload">Dataset Upload</a>
+            <a href="/train_model">Train Model</a>
+            <a href="/incremental_retrain">Retrain</a>
+            <a href="/history">History</a>
+            <a href="/retrain">Workflow</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1 class="page-title">Incremental Retraining</h1>
+        <p class="page-subtitle">
+            Retrain YOLOv8 directly from your human-corrected dataset.
+            No ZIP upload required — uses <code>dataset/images/</code> and <code>dataset/labels/</code>.
+        </p>
+
+        {% if message %}
+            <div class="alert-box {% if 'complete' in message %}alert-success{% else %}alert-error{% endif %}">
+                {{ message }}
+            </div>
+        {% endif %}
+
+        <!-- DATASET STATUS -->
+        <div class="stat-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom:24px;">
+            <div class="stat-box">
+                <div class="num">{{ image_count }}</div>
+                <div class="lbl">Images in dataset/</div>
+            </div>
+            <div class="stat-box">
+                <div class="num">{{ label_count }}</div>
+                <div class="lbl">Label files in dataset/</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom:16px;">Start Incremental Training</h2>
+
+            {% if image_count > 0 %}
+                <form action="/incremental_retrain" method="POST">
+
+                    <label style="font-weight:bold; display:block; margin-bottom:6px;">
+                        Training Epochs
+                    </label>
+                    <input
+                        type="number"
+                        name="epochs"
+                        value="5"
+                        min="1"
+                        max="50"
+                        style="width:120px;"
+                    >
+
+                    <br><br>
+
+                    <div class="alert-box alert-info">
+                        ⚡ This retrains the base YOLOv8 model using only your corrected
+                        <strong>{{ image_count }}</strong> image(s).
+                        The new model checkpoint will be versioned and saved in <code>models/</code>.
+                    </div>
+
+                    <br>
+                    <button type="submit" class="btn btn-primary">Start Retraining</button>
+                    &nbsp;
+                    <a href="/train_model" class="btn btn-outline">View Version History</a>
+
+                </form>
+            {% else %}
+                <div class="alert-box alert-error">
+                    No images found in <code>dataset/images/</code>.
+                    <a href="/upload">Upload and annotate images first →</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- HOW IT WORKS -->
+        <div class="card">
+            <h2 style="margin-bottom:14px;">How Incremental Retraining Works</h2>
+            <div class="workflow">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-body">
+                        <h3>Human-Corrected Data</h3>
+                        <p>Uses images and labels saved through the Upload → Correct → Save workflow.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-body">
+                        <h3>Auto-Generated data.yaml</h3>
+                        <p>A <code>dataset/data.yaml</code> is created pointing at your corrected dataset.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-body">
+                        <h3>YOLOv8 Fine-Tuning</h3>
+                        <p>YOLOv8 trains on your data for the configured number of epochs.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">4</div>
+                    <div class="step-body">
+                        <h3>Versioned Checkpoint</h3>
+                        <p>Best weights are saved as <code>models/model_v{N}.pt</code> and logged to <code>version_history.txt</code>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

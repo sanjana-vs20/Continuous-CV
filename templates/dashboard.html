@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VisionLoopAI — Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/dashboard" class="brand">VisionLoopAI</a>
+        <div>
+            <a href="/upload">Upload</a>
+            <a href="/dataset_upload">Dataset Upload</a>
+            <a href="/train_model">Train Model</a>
+            <a href="/incremental_retrain">Retrain</a>
+            <a href="/history">History</a>
+            <a href="/retrain">Workflow</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Continuous Computer Vision Training Platform — MVP</p>
+
+        <!-- STATS -->
+        <div class="stat-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="stat-box">
+                <div class="num">{{ total_uploads }}</div>
+                <div class="lbl">Images Uploaded</div>
+            </div>
+            <div class="stat-box">
+                <div class="num">{{ total_annotations }}</div>
+                <div class="lbl">Annotation Files</div>
+            </div>
+            <div class="stat-box">
+                <div class="num">{{ total_corrections }}</div>
+                <div class="lbl">Label Corrections</div>
+            </div>
+            <div class="stat-box">
+                <div class="num">{{ total_models }}</div>
+                <div class="lbl">Trained Models</div>
+            </div>
+        </div>
+
+        <!-- ACTIVE MODEL BANNER -->
+        <div class="alert-box {% if custom_model_available %}alert-success{% else %}alert-info{% endif %}" style="margin-bottom:24px;">
+            {% if custom_model_available %}
+                🤖 Active Detection Model: <strong>{{ active_model }}</strong>
+                &nbsp;—&nbsp;Latest Version: <strong>{{ latest_version }}</strong>
+                &nbsp;—&nbsp;Confidence threshold: <strong>0.50</strong>
+            {% else %}
+                🤖 Active Detection Model: <strong>Base YOLOv8 (yolov8n.pt)</strong>
+                &nbsp;—&nbsp;No custom model trained yet.
+                <a href="/train_model" style="margin-left:8px;">Train one now →</a>
+            {% endif %}
+        </div>
+
+        <!-- MODEL STATUS CARDS -->
+        <div class="stat-grid" style="grid-template-columns: repeat(2,1fr); margin-bottom:24px;">
+            <div class="stat-box" style="border-left: 4px solid #3498db;">
+                <div class="lbl" style="margin-bottom:6px;">Base Model</div>
+                <div style="font-weight:bold;">yolov8n.pt</div>
+                <div style="font-size:0.8rem; color:#27ae60; margin-top:4px;">✓ Always Available</div>
+            </div>
+            <div class="stat-box" style="border-left: 4px solid {% if custom_model_available %}#27ae60{% else %}#e74c3c{% endif %};">
+                <div class="lbl" style="margin-bottom:6px;">Custom Trained Model</div>
+                <div style="font-weight:bold;">models/latest.pt</div>
+                {% if custom_model_available %}
+                    <div style="font-size:0.8rem; color:#27ae60; margin-top:4px;">✓ Available — version {{ latest_version }}</div>
+                {% else %}
+                    <div style="font-size:0.8rem; color:#e74c3c; margin-top:4px;">✕ Not trained yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="card">
+            <h2 style="margin-bottom:18px;">Quick Actions</h2>
+            <div class="action-grid" style="grid-template-columns: repeat(3, 1fr);">
+
+                <a href="/upload" class="action-card">
+                    <div class="action-icon">📷</div>
+                    <div class="action-title">Upload Image</div>
+                    <div class="action-desc">Run YOLO detection on a new image</div>
+                </a>
+
+                <a href="/dataset_upload" class="action-card">
+                    <div class="action-icon">📦</div>
+                    <div class="action-title">Upload Dataset</div>
+                    <div class="action-desc">Upload a ZIP of images and labels</div>
+                </a>
+
+                <a href="/train_model" class="action-card">
+                    <div class="action-icon">🧠</div>
+                    <div class="action-title">Train Model</div>
+                    <div class="action-desc">Fine-tune YOLOv8 on your dataset</div>
+                </a>
+
+                <a href="/incremental_retrain" class="action-card">
+                    <div class="action-icon">⚡</div>
+                    <div class="action-title">Incremental Retrain</div>
+                    <div class="action-desc">Retrain from human-corrected dataset</div>
+                </a>
+
+                <a href="/history" class="action-card">
+                    <div class="action-icon">📋</div>
+                    <div class="action-title">Annotation History</div>
+                    <div class="action-desc">View dataset correction log</div>
+                </a>
+
+                <a href="/retrain" class="action-card">
+                    <div class="action-icon">🔄</div>
+                    <div class="action-title">View Workflow</div>
+                    <div class="action-desc">See the continuous training pipeline</div>
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

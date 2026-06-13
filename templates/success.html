@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Annotations Saved</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/dashboard" class="brand">VisionLoopAI</a>
+        <div>
+            <a href="/upload">Upload</a>
+            <a href="/dataset_upload">Dataset Upload</a>
+            <a href="/train_model">Train Model</a>
+            <a href="/incremental_retrain">Retrain</a>
+            <a href="/history">History</a>
+            <a href="/retrain">Workflow</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="card" style="text-align:center; margin-top: 40px;">
+
+            <div class="success-icon">✅</div>
+
+            <h1 style="margin-bottom:8px;">Annotations Saved Successfully</h1>
+            <p style="color:#7f8c8d; margin-bottom:20px;">{{ image_file }}</p>
+
+            <ul class="success-list" style="text-align:left; max-width:400px; margin: 0 auto 24px;">
+                <li>Image and labels added to dataset</li>
+                <li>Annotation history updated</li>
+                <li>Available for future retraining</li>
+            </ul>
+
+            <a href="/upload" class="btn btn-primary">Upload Another Image</a>
+            &nbsp;
+            <a href="/" class="btn btn-outline">Go Home</a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

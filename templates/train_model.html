@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Train Model</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/dashboard" class="brand">VisionLoopAI</a>
+        <div>
+            <a href="/upload">Upload</a>
+            <a href="/dataset_upload">Dataset Upload</a>
+            <a href="/train_model">Train Model</a>
+            <a href="/incremental_retrain">Retrain</a>
+            <a href="/history">History</a>
+            <a href="/retrain">Workflow</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1 class="page-title">Train Model</h1>
+        <p class="page-subtitle">
+            Select an uploaded dataset and start YOLOv8 training.
+            The trained model will be saved in <code>models/</code>.
+        </p>
+
+        {% if message %}
+            <div class="alert-box alert-success">{{ message }}</div>
+        {% endif %}
+
+        <div class="card">
+            <h2 style="margin-bottom:18px;">Start Training</h2>
+
+            {% if datasets %}
+                <form action="/train_model" method="POST">
+
+                    <label style="font-weight:bold; display:block; margin-bottom:6px;">
+                        Select Dataset
+                    </label>
+                    <select name="dataset" class="form-select" required>
+                        {% for ds in datasets %}
+                            <option value="{{ ds }}">{{ ds }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <br><br>
+
+                    <label style="font-weight:bold; display:block; margin-bottom:6px;">
+                        Epochs
+                    </label>
+                    <input
+                        type="number"
+                        name="epochs"
+                        value="10"
+                        min="1"
+                        max="100"
+                        style="width:120px;"
+                    >
+
+                    <br><br>
+
+                    <div class="alert-box alert-info">
+                        ⚠ Training may take several minutes depending on dataset size and hardware.
+                        Do not close this page.
+                    </div>
+
+                    <br>
+                    <button type="submit" class="btn btn-primary">Start Training</button>
+                    &nbsp;
+                    <a href="/dataset_upload" class="btn btn-outline">Upload a Dataset First</a>
+
+                </form>
+            {% else %}
+                <p style="color:#95a5a6;">
+                    No datasets found in <code>training_data/</code>.
+                    <a href="/dataset_upload">Upload a dataset first →</a>
+                </p>
+            {% endif %}
+
+        </div>
+
+        <!-- VERSION HISTORY -->
+        <div class="card">
+            <h2 style="margin-bottom:16px;">Model Version History</h2>
+
+            {% if versions %}
+                <table class="version-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Version</th>
+                            <th>Timestamp</th>
+                            <th>Saved Path</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in versions %}
+                        {% set parts = v.split(' | ') %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><strong>{{ parts[0] }}</strong></td>
+                            <td>{{ parts[1] if parts|length > 1 else '—' }}</td>
+                            <td><code>{{ parts[2] if parts|length > 2 else '—' }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color:#95a5a6;">No trained models yet.</p>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</body>
+</html>

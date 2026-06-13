@@ -1,0 +1,24 @@
+[
+  {
+    "image_file": "81LcEBpd3iL.jpg",
+    "detections": [
+      {
+        "label": "tennis racket",
+        "confidence": 0.21
+      },
+      {
+        "label": "orange",
+        "confidence": 0.19
+      },
+      {
+        "label": "stop sign",
+        "confidence": 0.19
+      },
+      {
+        "label": "donut",
+        "confidence": 0.13
+      }
+    ],
+    "added_at": "2026-05-28 16:53:50"
+  }
+]

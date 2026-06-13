@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Retraining Workflow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="/dashboard" class="brand">VisionLoopAI</a>
+        <div>
+            <a href="/upload">Upload</a>
+            <a href="/dataset_upload">Dataset Upload</a>
+            <a href="/train_model">Train Model</a>
+            <a href="/incremental_retrain">Retrain</a>
+            <a href="/history">History</a>
+            <a href="/retrain">Workflow</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1 class="page-title">Retraining Workflow</h1>
+        <p class="page-subtitle">
+            How VisionLoopAI continuously improves the model using human-corrected data.
+        </p>
+
+        <div class="card">
+
+            <div class="workflow">
+
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-body">
+                        <h3>Upload Image</h3>
+                        <p>User uploads a new image or video frame into the platform.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-body">
+                        <h3>Auto Detection</h3>
+                        <p>YOLOv8 automatically detects objects and generates bounding boxes with confidence scores.</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-body">
+                        <h3>Human Review</h3>
+                        <p>
+                            Detections below 50% confidence are flagged for human review.
+                            Annotators approve correct labels or provide corrections.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-num">4</div>
+                    <div class="step-body">
+                        <h3>Save Corrections</h3>
+                        <p>
+                            Corrected annotations are saved into <code>dataset/labels/</code>
+                            and the image is stored in <code>dataset/images/</code>.
+                            A history log is updated in <code>dataset/history.txt</code>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-num">5</div>
+                    <div class="step-body">
+                        <h3>Future Retraining</h3>
+                        <p>
+                            The growing dataset of human-verified annotations is used to
+                            incrementally fine-tune the model, improving accuracy over time
+                            without restarting the pipeline.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <a href="/upload" class="btn btn-primary">Start with an Upload</a>
+        &nbsp;
+        <a href="/" class="btn btn-outline">Back to Home</a>
+
+    </div>
+
+</body>
+</html>
